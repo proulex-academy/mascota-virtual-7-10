@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mascota Virtual 07 - 10 años</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+<style>
+body {
+  margin:0;
+  font-family:sans-serif;
+  background: linear-gradient(135deg,#0f172a,#1e1b4b);
+  color:white;
+}
+
+.card {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.bar {
+  height: 10px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 10px;
+  overflow:hidden;
+}
+
+.fill {
+  height:100%;
+  transition: width 0.3s ease;
+}
+</style>
+</head>
+
+<body ng-app="app" ng-controller="ctrl">
+
+<!-- HEADER -->
+<div class="p-4 flex justify-between items-center bg-black/30">
+  <div class="flex gap-3 items-center">
+    <img src="plx.png" class="h-10">
+    <div>
+      <h1 class="font-bold">Mascota Virtual Ploxy</h1>
+      <p class="text-sm text-gray-300">Proulex Academy</p>
+    </div>
+  </div>
+
+  <a href="https://proulex-academy.github.io/curso-verano/"
+     class="bg-purple-600 px-3 py-2 rounded-xl text-sm">
+    Regresar a página web Curso Verano 2026
+  </a>
+</div>
+
+<!-- APP -->
+<div class="p-4 flex justify-center">
+
+<div class="w-full max-w-md card text-center">
+
+  <div class="text-7xl">{{emoji}}</div>
+
+  <h2 class="text-xl font-bold mt-2">{{name}}</h2>
+  <p class="text-gray-300">{{state}}</p>
+
+  <!-- BARRAS -->
+  <div class="mt-4 text-left">
+
+    <p>🍎 Hambre</p>
+    <div class="bar">
+      <div class="fill bg-red-500" ng-style="{'width': hunger + '%'}"></div>
+    </div>
+
+    <p class="mt-2">⚡ Energía</p>
+    <div class="bar">
+      <div class="fill bg-yellow-400" ng-style="{'width': energy + '%'}"></div>
+    </div>
+
+    <p class="mt-2">❤️ Felicidad</p>
+    <div class="bar">
+      <div class="fill bg-green-400" ng-style="{'width': happiness + '%'}"></div>
+    </div>
+
+  </div>
+
+  <!-- DECISIÓN -->
+  <div class="mt-6">
+    <h3 class="font-bold mb-2">🤔 ¿Qué quieres hacer?</h3>
+
+    <button ng-click="choice('feed')" class="w-full bg-red-500 p-2 rounded mb-2">
+      🍎 Dar comida
+    </button>
+
+    <button ng-click="choice('play')" class="w-full bg-blue-500 p-2 rounded mb-2">
+      🎮 Jugar con la mascota
+    </button>
+
+    <button ng-click="choice('sleep')" class="w-full bg-indigo-500 p-2 rounded mb-2">
+      💤 Dejarla dormir
+    </button>
+
+    <button ng-click="choice('ignore')" class="w-full bg-gray-500 p-2 rounded">
+      😐 Ignorarla
+    </button>
+  </div>
+
+  <!-- RESET -->
+  <button ng-click="reset()"
+          class="mt-4 w-full bg-purple-600 p-2 rounded">
+    🔁 Reiniciar
+  </button>
+
+</div>
+</div>
+
+<script>
+const app = angular.module('app', []);
+
+app.controller('ctrl', function($scope, $interval) {
+
+  $scope.name = "Ploxy";
+  $scope.emoji = "🐶";
+  $scope.state = "Feliz";
+
+  $scope.hunger = 70;
+  $scope.energy = 80;
+  $scope.happiness = 80;
+
+  // ⏳ degradación constante
+  $interval(() => {
+
+    $scope.hunger -= 3;
+    $scope.energy -= 2;
+    $scope.happiness -= 2;
+
+    clamp();
+    updateState();
+
+  }, 2000);
+
+  function clamp(){
+    $scope.hunger = Math.max(0,$scope.hunger);
+    $scope.energy = Math.max(0,$scope.energy);
+    $scope.happiness = Math.max(0,$scope.happiness);
+  }
+
+  function updateState(){
+
+    if($scope.hunger < 30){
+      $scope.state = "Tengo hambre 🍎";
+      $scope.emoji = "😢";
+    }
+
+    if($scope.energy < 30){
+      $scope.state = "Estoy cansado 💤";
+      $scope.emoji = "😴";
+    }
+
+    if($scope.happiness < 30){
+      $scope.state = "Estoy triste 😭";
+      $scope.emoji = "😞";
+    }
+
+    if($scope.hunger > 60 && $scope.energy > 60 && $scope.happiness > 60){
+      $scope.state = "Estoy feliz 😄";
+      $scope.emoji = "🐶";
+    }
+  }
+
+  // 🧠 DECISIONES
+  $scope.choice = function(type){
+
+    if(type === "feed"){
+      $scope.hunger += 25;
+      $scope.happiness += 5;
+    }
+
+    if(type === "play"){
+      $scope.happiness += 20;
+      $scope.energy -= 15;
+      $scope.hunger -= 10;
+    }
+
+    if(type === "sleep"){
+      $scope.energy += 30;
+      $scope.hunger -= 5;
+    }
+
+    if(type === "ignore"){
+      $scope.happiness -= 20;
+      $scope.energy -= 5;
+    }
+
+    clamp();
+    updateState();
+  };
+
+  // 🔁 reset
+  $scope.reset = function(){
+    $scope.hunger = 70;
+    $scope.energy = 80;
+    $scope.happiness = 80;
+    $scope.emoji = "🐶";
+    $scope.state = "Feliz";
+  };
+
+});
+</script>
+
+</body>
+</html>
